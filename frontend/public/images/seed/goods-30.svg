@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fa709a"/>
+      <stop offset="1" stop-color="#fee140"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#g)"/>
+  <text x="200" y="135" font-size="30" font-family="sans-serif" font-weight="bold" fill="#ffffff" opacity="0.95" text-anchor="middle">兰蔻小黑瓶精华 50</text>
+  <text x="200" y="180" font-size="20" font-family="sans-serif" fill="#ffffff" opacity="0.75" text-anchor="middle">美妆</text>
+</svg>
