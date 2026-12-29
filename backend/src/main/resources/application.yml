@@ -43,3 +43,5 @@ idletrade:
     bucket: idle-trade
   ai-service:
     base-url: http://127.0.0.1:8000
+  upload:
+    dir: ./uploads
