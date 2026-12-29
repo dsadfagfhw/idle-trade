@@ -54,6 +54,16 @@ CREATE TABLE IF NOT EXISTS `goods` (
     KEY `idx_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='商品表';
 
+CREATE TABLE IF NOT EXISTS `favorite` (
+    `id`          BIGINT   NOT NULL AUTO_INCREMENT,
+    `user_id`     BIGINT   NOT NULL COMMENT '用户ID',
+    `goods_id`    BIGINT   NOT NULL COMMENT '商品ID',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '收藏时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_user_goods` (`user_id`, `goods_id`),
+    KEY `idx_user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='收藏表';
+
 INSERT INTO `category` (`name`, `parent_id`, `sort`) VALUES
 ('数码', 0, 1),
 ('图书', 0, 2),

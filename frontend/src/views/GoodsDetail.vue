@@ -1,17 +1,42 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { getGoods } from '@/api/goods'
+import { addFavorite, checkFavorite, removeFavorite } from '@/api/favorite'
+import { useUserStore } from '@/stores/user'
 import type { Goods } from '@/types'
 
 const route = useRoute()
 const router = useRouter()
+const userStore = useUserStore()
 const goods = ref<Goods | null>(null)
+const favorited = ref(false)
 
 const imageList = computed(() => (goods.value?.images ? goods.value.images.split(',').filter(Boolean) : []))
 
+async function toggleFavorite() {
+  if (!userStore.token) {
+    router.push({ path: '/login', query: { redirect: route.fullPath } })
+    return
+  }
+  const id = Number(route.params.id)
+  if (favorited.value) {
+    await removeFavorite(id)
+    favorited.value = false
+    ElMessage.success('已取消收藏')
+  } else {
+    await addFavorite(id)
+    favorited.value = true
+    ElMessage.success('收藏成功')
+  }
+}
+
 onMounted(async () => {
   goods.value = await getGoods(Number(route.params.id))
+  if (userStore.token) {
+    favorited.value = await checkFavorite(Number(route.params.id))
+  }
 })
 </script>
 
@@ -35,6 +60,11 @@ onMounted(async () => {
             <el-descriptions-item label="地点">{{ goods.location || '未标注' }}</el-descriptions-item>
             <el-descriptions-item label="浏览">{{ goods.viewCount }}</el-descriptions-item>
           </el-descriptions>
+          <div class="actions">
+            <el-button :type="favorited ? 'warning' : 'primary'" size="large" @click="toggleFavorite">
+              {{ favorited ? '★ 已收藏' : '☆ 收藏' }}
+            </el-button>
+          </div>
         </div>
       </div>
       <div class="desc">
@@ -72,6 +102,9 @@ onMounted(async () => {
   font-size: 28px;
   font-weight: 700;
   margin: 12px 0;
+}
+.actions {
+  margin-top: 16px;
 }
 .desc {
   margin-top: 24px;

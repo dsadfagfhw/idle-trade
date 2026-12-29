@@ -15,6 +15,7 @@ const router = createRouter({
     { path: '/goods/:id', name: 'goods-detail', component: () => import('@/views/GoodsDetail.vue') },
     { path: '/publish', name: 'publish', component: () => import('@/views/Publish.vue'), meta: { requiresAuth: true } },
     { path: '/my', name: 'my-goods', component: () => import('@/views/MyGoods.vue'), meta: { requiresAuth: true } },
+    { path: '/favorites', name: 'my-favorites', component: () => import('@/views/MyFavorites.vue'), meta: { requiresAuth: true } },
   ],
 })
 

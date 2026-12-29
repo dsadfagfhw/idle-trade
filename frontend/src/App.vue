@@ -29,6 +29,7 @@ onMounted(() => {
         <el-button text @click="router.push('/')">首页</el-button>
         <el-button v-if="isLoggedIn" text @click="router.push('/publish')">发布</el-button>
         <el-button v-if="isLoggedIn" text @click="router.push('/my')">我的发布</el-button>
+        <el-button v-if="isLoggedIn" text @click="router.push('/favorites')">我的收藏</el-button>
       </div>
       <div class="user">
         <template v-if="isLoggedIn">
