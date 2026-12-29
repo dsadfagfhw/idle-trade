@@ -33,7 +33,8 @@ public class Goods {
 
     private BigDecimal originalPrice;
 
-    /** 成色：NEW / LIKE_NEW / GOOD / FAIR / POOR */
+    /** 成色：NEW / LIKE_NEW / GOOD / FAIR / POOR（condition 是 MySQL 保留字，需加反引号转义） */
+    @TableField("`condition`")
     private String condition;
 
     /** 图片 URL，逗号分隔 */
