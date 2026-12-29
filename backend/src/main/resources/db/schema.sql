@@ -4,6 +4,9 @@
 --   docker exec -i idletrade-mysql mysql -uroot -proot123 < schema.sql
 -- =============================================================
 
+-- 确保连接字符集为 utf8mb4，避免中文乱码
+SET NAMES utf8mb4;
+
 CREATE DATABASE IF NOT EXISTS idle_trade DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE idle_trade;
 
