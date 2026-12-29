@@ -65,6 +65,28 @@ export interface Order {
   goodsImage?: string
 }
 
+export interface Message {
+  id: number
+  senderId: number
+  receiverId: number
+  goodsId: number
+  content: string
+  isRead: number
+  createTime?: string
+}
+
+export interface Conversation {
+  userId: number
+  nickname?: string
+  avatar?: string
+  goodsId: number
+  goodsTitle?: string
+  goodsImage?: string
+  lastMessage: string
+  lastTime?: string
+  unreadCount: number
+}
+
 export interface PageResult<T> {
   records: T[]
   total: number

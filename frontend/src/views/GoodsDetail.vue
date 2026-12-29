@@ -45,6 +45,18 @@ async function buy() {
   router.push('/orders')
 }
 
+function contact() {
+  if (!userStore.token) {
+    router.push({ path: '/login', query: { redirect: route.fullPath } })
+    return
+  }
+  if (userStore.user?.id === goods.value?.userId) {
+    ElMessage.warning('这是你自己发布的商品')
+    return
+  }
+  router.push(`/chat/${goods.value!.userId}/${goods.value!.id}`)
+}
+
 onMounted(async () => {
   goods.value = await getGoods(Number(route.params.id))
   seller.value = await getUserProfile(goods.value.userId)
@@ -79,6 +91,7 @@ onMounted(async () => {
             <span>›</span>
           </div>
           <div class="actions">
+            <el-button type="primary" size="large" @click="contact">联系卖家</el-button>
             <el-button type="danger" size="large" @click="buy">立即购买</el-button>
             <el-button :type="favorited ? 'warning' : 'default'" size="large" @click="toggleFavorite">
               {{ favorited ? '★ 已收藏' : '☆ 收藏' }}

@@ -83,6 +83,21 @@ CREATE TABLE IF NOT EXISTS `orders` (
     KEY `idx_goods_id` (`goods_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='订单表';
 
+CREATE TABLE IF NOT EXISTS `message` (
+    `id`          BIGINT         NOT NULL AUTO_INCREMENT,
+    `sender_id`   BIGINT         NOT NULL COMMENT '发送者ID',
+    `receiver_id` BIGINT         NOT NULL COMMENT '接收者ID',
+    `goods_id`    BIGINT         NOT NULL COMMENT '关联商品ID',
+    `content`     VARCHAR(2000)  NOT NULL COMMENT '消息内容',
+    `is_read`     TINYINT        NOT NULL DEFAULT 0 COMMENT '是否已读 0否 1是',
+    `deleted`     TINYINT        NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+    `create_time` DATETIME       DEFAULT CURRENT_TIMESTAMP COMMENT '发送时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_sender_id` (`sender_id`),
+    KEY `idx_receiver_id` (`receiver_id`),
+    KEY `idx_goods_id` (`goods_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='聊天消息表';
+
 INSERT INTO `category` (`name`, `parent_id`, `sort`) VALUES
 ('数码', 0, 1),
 ('图书', 0, 2),

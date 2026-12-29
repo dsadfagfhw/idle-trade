@@ -18,6 +18,8 @@ const router = createRouter({
     { path: '/my', name: 'my-goods', component: () => import('@/views/MyGoods.vue'), meta: { requiresAuth: true } },
     { path: '/favorites', name: 'my-favorites', component: () => import('@/views/MyFavorites.vue'), meta: { requiresAuth: true } },
     { path: '/orders', name: 'my-orders', component: () => import('@/views/OrderList.vue'), meta: { requiresAuth: true } },
+    { path: '/chat', name: 'chat', component: () => import('@/views/ChatList.vue'), meta: { requiresAuth: true } },
+    { path: '/chat/:userId/:goodsId', name: 'chat-window', component: () => import('@/views/ChatWindow.vue'), meta: { requiresAuth: true } },
   ],
 })
 
