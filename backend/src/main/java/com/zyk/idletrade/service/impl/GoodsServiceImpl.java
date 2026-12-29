@@ -71,6 +71,22 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
     }
 
     @Override
+    public Page<Goods> pageUserOnSale(Long userId, int pageNum, int pageSize) {
+        LambdaQueryWrapper<Goods> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Goods::getUserId, userId)
+                .eq(Goods::getStatus, 1)
+                .orderByDesc(Goods::getCreateTime);
+        return page(new Page<>(pageNum, pageSize), wrapper);
+    }
+
+    @Override
+    public long countOnSaleByUser(Long userId) {
+        return count(new LambdaQueryWrapper<Goods>()
+                .eq(Goods::getUserId, userId)
+                .eq(Goods::getStatus, 1));
+    }
+
+    @Override
     public void deleteGoods(Long userId, Long goodsId) {
         Goods goods = getById(goodsId);
         if (goods == null) {

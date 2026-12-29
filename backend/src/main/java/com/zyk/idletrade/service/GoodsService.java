@@ -15,5 +15,9 @@ public interface GoodsService extends IService<Goods> {
 
     Page<Goods> pageMyGoods(Long userId, int pageNum, int pageSize);
 
+    Page<Goods> pageUserOnSale(Long userId, int pageNum, int pageSize);
+
+    long countOnSaleByUser(Long userId);
+
     void deleteGoods(Long userId, Long goodsId);
 }

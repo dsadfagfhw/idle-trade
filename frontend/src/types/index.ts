@@ -16,6 +16,15 @@ export interface LoginResponse {
   avatar?: string
 }
 
+export interface UserProfile {
+  id: number
+  username: string
+  nickname?: string
+  avatar?: string
+  createTime?: string
+  goodsCount: number
+}
+
 export interface Category {
   id: number
   name: string

@@ -4,14 +4,16 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getGoods } from '@/api/goods'
 import { addFavorite, checkFavorite, removeFavorite } from '@/api/favorite'
+import { getUserProfile } from '@/api/user'
 import { useUserStore } from '@/stores/user'
-import type { Goods } from '@/types'
+import type { Goods, UserProfile } from '@/types'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 const goods = ref<Goods | null>(null)
 const favorited = ref(false)
+const seller = ref<UserProfile | null>(null)
 
 const imageList = computed(() => (goods.value?.images ? goods.value.images.split(',').filter(Boolean) : []))
 
@@ -34,6 +36,7 @@ async function toggleFavorite() {
 
 onMounted(async () => {
   goods.value = await getGoods(Number(route.params.id))
+  seller.value = await getUserProfile(goods.value.userId)
   if (userStore.token) {
     favorited.value = await checkFavorite(Number(route.params.id))
   }
@@ -60,6 +63,10 @@ onMounted(async () => {
             <el-descriptions-item label="地点">{{ goods.location || '未标注' }}</el-descriptions-item>
             <el-descriptions-item label="浏览">{{ goods.viewCount }}</el-descriptions-item>
           </el-descriptions>
+          <div class="seller" @click="router.push(`/user/${goods.userId}`)">
+            <span>卖家：{{ seller?.nickname || seller?.username || '用户' }}</span>
+            <span>›</span>
+          </div>
           <div class="actions">
             <el-button :type="favorited ? 'warning' : 'primary'" size="large" @click="toggleFavorite">
               {{ favorited ? '★ 已收藏' : '☆ 收藏' }}
@@ -105,6 +112,18 @@ onMounted(async () => {
 }
 .actions {
   margin-top: 16px;
+}
+.seller {
+  margin-top: 16px;
+  padding: 10px 14px;
+  background: #f5f7fa;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #409eff;
+  font-weight: 500;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 .desc {
   margin-top: 24px;
