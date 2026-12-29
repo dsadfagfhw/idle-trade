@@ -8,8 +8,9 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt -i ${PIP_INDEX_URL}
 
 COPY app ./app
-COPY seed.py entrypoint.sh ./
+COPY seed.py ./
 COPY seed_data ./seed_data
+COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
 ENV CHROMA_PERSIST_DIR=/app/chroma-data
