@@ -158,4 +158,25 @@ onMounted(async () => {
   color: #555;
   line-height: 1.7;
 }
+
+/* 移动端：图库与信息纵向堆叠 */
+@media (max-width: 768px) {
+  .top {
+    flex-direction: column;
+  }
+  .gallery {
+    width: 100%;
+  }
+  .pic {
+    height: 220px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .actions .el-button {
+    margin-left: 0;
+  }
+}
 </style>

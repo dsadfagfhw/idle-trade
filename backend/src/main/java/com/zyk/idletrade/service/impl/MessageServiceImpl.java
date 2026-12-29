@@ -14,6 +14,8 @@ import com.zyk.idletrade.mapper.GoodsMapper;
 import com.zyk.idletrade.mapper.MessageMapper;
 import com.zyk.idletrade.mapper.UserMapper;
 import com.zyk.idletrade.service.MessageService;
+import com.zyk.idletrade.websocket.ChatWebSocketHandler;
+import com.zyk.idletrade.websocket.WsEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +32,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
 
     private final UserMapper userMapper;
     private final GoodsMapper goodsMapper;
+    private final ChatWebSocketHandler chatWebSocketHandler;
 
     @Override
     public Message sendMessage(Long senderId, MessageSendRequest request) {
@@ -49,6 +52,10 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> impl
         message.setContent(request.getContent());
         message.setIsRead(0);
         save(message);
+        // 实时推送：接收方 + 发送方（多端同步）
+        WsEvent event = WsEvent.message(message);
+        chatWebSocketHandler.pushToUser(message.getReceiverId(), event);
+        chatWebSocketHandler.pushToUser(message.getSenderId(), event);
         return message;
     }
 

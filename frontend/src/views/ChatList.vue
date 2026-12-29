@@ -2,22 +2,37 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { listConversations } from '@/api/message'
+import { onWsMessage } from '@/ws'
+import type { WsEvent } from '@/ws'
 import type { Conversation } from '@/types'
 
 const router = useRouter()
 const conversations = ref<Conversation[]>([])
-let timer: number | undefined
+let reloadTimer: number | undefined
 
 async function load() {
   conversations.value = await listConversations()
 }
 
+function handleWs(event: WsEvent) {
+  if (event.type !== 'MESSAGE') return
+  // 防抖：新消息到达后刷新会话列表
+  if (reloadTimer) return
+  reloadTimer = window.setTimeout(() => {
+    reloadTimer = undefined
+    load()
+  }, 300)
+}
+
+const unsubscribeWs = onWsMessage(handleWs)
+
 onMounted(() => {
   load()
-  timer = window.setInterval(load, 3000)
 })
+
 onBeforeUnmount(() => {
-  if (timer) clearInterval(timer)
+  unsubscribeWs()
+  if (reloadTimer) clearTimeout(reloadTimer)
 })
 </script>
 

@@ -51,10 +51,11 @@ async function submit() {
 .auth-page {
   display: flex;
   justify-content: center;
-  padding-top: 80px;
+  padding: 80px 16px 0;
 }
 .auth-card {
-  width: 360px;
+  width: 100%;
+  max-width: 360px;
 }
 .switch {
   margin-top: 12px;

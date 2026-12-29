@@ -6,19 +6,25 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zyk.idletrade.common.exception.BusinessException;
 import com.zyk.idletrade.common.result.ResultCode;
+import com.zyk.idletrade.config.RabbitMQConfig;
+import com.zyk.idletrade.dto.NotificationMessage;
 import com.zyk.idletrade.dto.OrderCreateRequest;
 import com.zyk.idletrade.dto.OrderVO;
 import com.zyk.idletrade.entity.Goods;
 import com.zyk.idletrade.entity.Order;
 import com.zyk.idletrade.mapper.GoodsMapper;
 import com.zyk.idletrade.mapper.OrderMapper;
+import com.zyk.idletrade.service.GoodsService;
 import com.zyk.idletrade.service.OrderService;
+import com.zyk.idletrade.util.RedisLockUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
@@ -27,6 +33,9 @@ import java.util.stream.Collectors;
 public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements OrderService {
 
     private final GoodsMapper goodsMapper;
+    private final GoodsService goodsService;
+    private final RedisLockUtil redisLockUtil;
+    private final RabbitTemplate rabbitTemplate;
 
     @Override
     @Transactional
@@ -51,6 +60,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         order.setStatus(Order.STATUS_PENDING);
         order.setRemark(request.getRemark());
         save(order);
+        notifyUser(goods.getUserId(), "订单通知", "有人下单了你的商品「" + goods.getTitle() + "」，订单号 " + order.getOrderNo());
         return toVO(order, goods);
     }
 
@@ -64,16 +74,30 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         if (order.getStatus() != Order.STATUS_PENDING) {
             throw new BusinessException(ResultCode.BAD_REQUEST.getCode(), "订单状态不允许付款");
         }
-        // 防超卖：原子地把商品从 在售(1) 改为 已售(2)，改不到说明已被抢购
-        boolean sold = goodsMapper.update(null, new LambdaUpdateWrapper<Goods>()
-                .eq(Goods::getId, order.getGoodsId())
-                .eq(Goods::getStatus, 1)
-                .set(Goods::getStatus, 2)) > 0;
-        if (!sold) {
-            throw new BusinessException(ResultCode.BAD_REQUEST.getCode(), "商品已被抢购");
+
+        // 分布式锁：同一商品的并发付款串行化，与下方原子更新形成双保险防超卖
+        String lockKey = "lock:goods:pay:" + order.getGoodsId();
+        String lockValue = UUID.randomUUID().toString();
+        if (!redisLockUtil.tryLock(lockKey, lockValue, 10)) {
+            throw new BusinessException(ResultCode.BAD_REQUEST.getCode(), "系统繁忙，请稍后重试");
         }
-        order.setStatus(Order.STATUS_PAID);
-        updateById(order);
+        try {
+            // 防超卖：原子地把商品从 在售(1) 改为 已售(2)，改不到说明已被抢购
+            boolean sold = goodsMapper.update(null, new LambdaUpdateWrapper<Goods>()
+                    .eq(Goods::getId, order.getGoodsId())
+                    .eq(Goods::getStatus, 1)
+                    .set(Goods::getStatus, 2)) > 0;
+            if (!sold) {
+                throw new BusinessException(ResultCode.BAD_REQUEST.getCode(), "商品已被抢购");
+            }
+            order.setStatus(Order.STATUS_PAID);
+            updateById(order);
+        } finally {
+            redisLockUtil.unlock(lockKey, lockValue);
+        }
+
+        goodsService.evictDetailCache(order.getGoodsId());
+        notifyUser(order.getSellerId(), "订单通知", "买家已付款，订单号 " + order.getOrderNo() + "，请尽快发货");
     }
 
     @Override
@@ -87,6 +111,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         }
         order.setStatus(Order.STATUS_SHIPPED);
         updateById(order);
+        notifyUser(order.getBuyerId(), "订单通知", "卖家已发货，订单号 " + order.getOrderNo() + "，请留意收货");
     }
 
     @Override
@@ -100,6 +125,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         }
         order.setStatus(Order.STATUS_COMPLETED);
         updateById(order);
+        notifyUser(order.getSellerId(), "订单通知", "买家已确认收货，订单号 " + order.getOrderNo() + "，交易完成");
     }
 
     @Override
@@ -145,6 +171,14 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     private String generateOrderNo() {
         return "IT" + System.currentTimeMillis()
                 + String.format("%04d", ThreadLocalRandom.current().nextInt(10000));
+    }
+
+    /** 发送站内通知：投递到 RabbitMQ notify 队列，由消费者经 WebSocket 推送给用户 */
+    private void notifyUser(Long userId, String title, String content) {
+        rabbitTemplate.convertAndSend(
+                RabbitMQConfig.DIRECT_EXCHANGE,
+                RabbitMQConfig.NOTIFY_ROUTING_KEY,
+                new NotificationMessage(userId, "ORDER", title, content));
     }
 
     private OrderVO toVO(Order order, Goods goods) {

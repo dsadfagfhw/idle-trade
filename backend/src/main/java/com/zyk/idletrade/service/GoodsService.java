@@ -20,4 +20,7 @@ public interface GoodsService extends IService<Goods> {
     long countOnSaleByUser(Long userId);
 
     void deleteGoods(Long userId, Long goodsId);
+
+    /** 清除商品详情缓存（商品状态变更 / 删除时调用） */
+    void evictDetailCache(Long goodsId);
 }

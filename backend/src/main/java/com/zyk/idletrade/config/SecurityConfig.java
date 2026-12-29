@@ -39,6 +39,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/goods/**", "/api/category/**", "/api/user/**", "/uploads/**").permitAll()
+                // WebSocket 握手端点放行，认证在 WebSocketHandshakeInterceptor 里用 query token 完成
+                .requestMatchers("/ws", "/ws/**").permitAll()
                 .anyRequest().authenticated()
             )
             .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, e) -> {

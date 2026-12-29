@@ -10,13 +10,21 @@ import com.zyk.idletrade.entity.Goods;
 import com.zyk.idletrade.mapper.GoodsMapper;
 import com.zyk.idletrade.service.GoodsService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
+import java.time.Duration;
+
 @Service
 @RequiredArgsConstructor
 public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements GoodsService {
+
+    private final RedisTemplate<String, Object> redisTemplate;
+
+    private static final String GOODS_CACHE_PREFIX = "goods:detail:";
+    private static final Duration GOODS_CACHE_TTL = Duration.ofMinutes(10);
 
     @Override
     public Goods createGoods(Long userId, GoodsCreateRequest request) {
@@ -54,10 +62,17 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
 
     @Override
     public Goods getDetail(Long id) {
-        Goods goods = getById(id);
+        // 缓存旁路：先查 Redis，未命中再查库并回填缓存
+        String key = GOODS_CACHE_PREFIX + id;
+        Goods goods = (Goods) redisTemplate.opsForValue().get(key);
         if (goods == null) {
-            throw new BusinessException(ResultCode.NOT_FOUND);
+            goods = getById(id);
+            if (goods == null) {
+                throw new BusinessException(ResultCode.NOT_FOUND);
+            }
+            redisTemplate.opsForValue().set(key, goods, GOODS_CACHE_TTL);
         }
+        // 浏览数每次都实时累加（缓存里的 viewCount 是写入时的快照，最多滞后一个 TTL，可接受）
         baseMapper.increaseViewCount(id);
         goods.setViewCount(goods.getViewCount() == null ? 1 : goods.getViewCount() + 1);
         return goods;
@@ -96,5 +111,11 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
             throw new BusinessException(ResultCode.FORBIDDEN.getCode(), "只能删除自己发布的商品");
         }
         removeById(goodsId);
+        evictDetailCache(goodsId);
+    }
+
+    @Override
+    public void evictDetailCache(Long goodsId) {
+        redisTemplate.delete(GOODS_CACHE_PREFIX + goodsId);
     }
 }
