@@ -1,25 +1,32 @@
+# 估闲 · AI 二手闲置交易平台 —— 生产部署编排
+# 用法：
+#   1. cp .env.example .env  并填入密钥（DEEPSEEK_API_KEY 必填，SILICONFLOW_API_KEY 可选）
+#   2. docker compose up -d --build
+# 说明：只有 nginx 对外暴露端口（默认 8080，见 WEB_PORT），其余服务走内部网络。
+
 services:
   mysql:
     image: mysql:8.0
     container_name: idletrade-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
       MYSQL_DATABASE: idle_trade
       TZ: Asia/Shanghai
-    ports:
-      - "3306:3306"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     volumes:
       - mysql-data:/var/lib/mysql
       - ../backend/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$${MYSQL_ROOT_PASSWORD}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   redis:
     image: redis:7-alpine
     container_name: idletrade-redis
     restart: unless-stopped
-    ports:
-      - "6379:6379"
     volumes:
       - redis-data:/data
 
@@ -27,28 +34,66 @@ services:
     image: rabbitmq:3.13-management
     container_name: idletrade-rabbitmq
     restart: unless-stopped
-    ports:
-      - "5672:5672"
-      - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
-
-  minio:
-    image: minio/minio:latest
-    container_name: idletrade-minio
-    restart: unless-stopped
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
-    ports:
-      - "9000:9000"
-      - "9001:9001"
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
     volumes:
-      - minio-data:/data
+      - rabbitmq-data:/var/lib/rabbitmq
+
+  ai-service:
+    build:
+      context: ../ai-service
+    container_name: idletrade-ai
+    restart: unless-stopped
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      SILICONFLOW_API_KEY: ${SILICONFLOW_API_KEY:-}
+      SILICONFLOW_BASE_URL: ${SILICONFLOW_BASE_URL:-https://api.siliconflow.cn/v1}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-m3}
+      CHROMA_PERSIST_DIR: /app/chroma-data
+    volumes:
+      - chroma-data:/app/chroma-data
+
+  backend:
+    build:
+      context: ../backend
+    container_name: idletrade-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+    environment:
+      DB_URL: "jdbc:mysql://mysql:3306/idle_trade?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true"
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
+      REDIS_HOST: redis
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      AI_SERVICE_URL: http://ai-service:8000
+      IDLETRADE_JWT_SECRET: ${JWT_SECRET:-please-change-me-to-a-long-random-secret-key-at-least-32-bytes}
+    volumes:
+      - uploads-data:/app/uploads
+
+  nginx:
+    build:
+      context: ../frontend
+    container_name: idletrade-nginx
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_PORT:-8080}:80"
 
 volumes:
   mysql-data:
   redis-data:
-  minio-data:
+  rabbitmq-data:
+  chroma-data:
+  uploads-data:
