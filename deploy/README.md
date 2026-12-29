@@ -27,8 +27,8 @@
 ### 1. 安装 Docker + Compose
 
 ```bash
-# 官方脚本（国内可改用阿里云镜像脚本）
-curl -fsSL https://get.docker.com | bash -s docker --mirror Aliyun
+# 官方脚本（国内用阿里云镜像加速下载）
+curl -fsSL https://get.docker.com | sudo sh -s -- --mirror Aliyun
 
 # 验证（Compose v2 是 docker compose，不是 docker-compose）
 docker --version
