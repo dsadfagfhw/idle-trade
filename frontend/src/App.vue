@@ -24,7 +24,11 @@ onMounted(() => {
 <template>
   <el-container class="layout">
     <el-header class="header">
-      <div class="logo" @click="router.push('/')">估闲 · AI 闲置交易</div>
+      <div class="logo" @click="router.push('/')">
+        <span class="logo-icon">🛍️</span>
+        <span class="logo-text">估闲</span>
+        <span class="logo-sub">AI 闲置交易</span>
+      </div>
       <div class="nav">
         <el-button text @click="router.push('/')">首页</el-button>
         <el-button v-if="isLoggedIn" text @click="router.push('/publish')">发布</el-button>
@@ -64,14 +68,27 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #e4e7ed;
+  border-bottom: 1px solid #eef0f3;
   background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 .logo {
-  font-weight: 700;
-  font-size: 18px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
   cursor: pointer;
-  color: #409eff;
+}
+.logo-icon {
+  font-size: 22px;
+}
+.logo-text {
+  font-weight: 800;
+  font-size: 20px;
+  color: #ff6b35;
+}
+.logo-sub {
+  font-size: 12px;
+  color: #9aa0a8;
 }
 .nav {
   display: flex;

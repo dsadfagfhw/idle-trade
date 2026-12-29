@@ -13,7 +13,7 @@ body,
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  background: #f5f7fa;
+  background: #f6f7f9;
   color: #303133;
   -webkit-font-smoothing: antialiased;
 }
@@ -21,4 +21,28 @@ body {
 a {
   text-decoration: none;
   color: inherit;
+}
+
+/* ===== 品牌主题色（暖橙，闲鱼风） ===== */
+:root {
+  --el-color-primary: #ff6b35;
+  --el-color-primary-light-3: #ff8a5e;
+  --el-color-primary-light-5: #ffab8a;
+  --el-color-primary-light-7: #ffcbb8;
+  --el-color-primary-light-8: #ffddd0;
+  --el-color-primary-light-9: #fff0ea;
+  --el-color-primary-dark-2: #cc562a;
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #d0d5dd;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b8bec7;
 }
