@@ -1,0 +1,66 @@
+[
+  {
+    "category": "手机",
+    "brand": "苹果",
+    "model": "iPhone 14 Pro",
+    "condition": "95新",
+    "price_range": "5000-6000 元",
+    "note": "国行、无拆修、电池健康 90% 以上"
+  },
+  {
+    "category": "手机",
+    "brand": "苹果",
+    "model": "iPhone 13",
+    "condition": "9成新",
+    "price_range": "2500-3200 元",
+    "note": "电池健康 85% 左右、轻微使用痕迹"
+  },
+  {
+    "category": "手机",
+    "brand": "华为",
+    "model": "Mate 60 Pro",
+    "condition": "99新",
+    "price_range": "5500-6500 元",
+    "note": "在保、全套配件齐全"
+  },
+  {
+    "category": "笔记本",
+    "brand": "苹果",
+    "model": "MacBook Air M2",
+    "condition": "95新",
+    "price_range": "5500-7000 元",
+    "note": "8GB/256GB 基础款、电池循环次数低"
+  },
+  {
+    "category": "笔记本",
+    "brand": "联想",
+    "model": "ThinkPad X1 Carbon",
+    "condition": "9成新",
+    "price_range": "3500-4500 元",
+    "note": "i7/16G/512G、办公本、无明显磕碰"
+  },
+  {
+    "category": "相机",
+    "brand": "索尼",
+    "model": "A7M3",
+    "condition": "95新",
+    "price_range": "7500-9000 元",
+    "note": "单机身、快门 1 万次以内、无霉无灰"
+  },
+  {
+    "category": "游戏机",
+    "brand": "任天堂",
+    "model": "Switch OLED",
+    "condition": "99新",
+    "price_range": "1600-1900 元",
+    "note": "国行/日版、手柄无漂移、带包装"
+  },
+  {
+    "category": "耳机",
+    "brand": "苹果",
+    "model": "AirPods Pro 2",
+    "condition": "9成新",
+    "price_range": "900-1200 元",
+    "note": "降噪正常、充电盒有轻微划痕"
+  }
+]
