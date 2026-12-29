@@ -64,6 +64,25 @@ CREATE TABLE IF NOT EXISTS `favorite` (
     KEY `idx_user_id` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='收藏表';
 
+CREATE TABLE IF NOT EXISTS `orders` (
+    `id`          BIGINT        NOT NULL AUTO_INCREMENT,
+    `order_no`    VARCHAR(40)   NOT NULL COMMENT '订单号',
+    `goods_id`    BIGINT        NOT NULL COMMENT '商品ID',
+    `buyer_id`    BIGINT        NOT NULL COMMENT '买家ID',
+    `seller_id`   BIGINT        NOT NULL COMMENT '卖家ID',
+    `price`       DECIMAL(10,2) NOT NULL COMMENT '成交价',
+    `status`      TINYINT       NOT NULL DEFAULT 0 COMMENT '状态 0待付款 1已付款 2已发货 3已完成 4已取消',
+    `remark`      VARCHAR(500)  DEFAULT NULL COMMENT '买家留言',
+    `deleted`     TINYINT       NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+    `create_time` DATETIME      DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time` DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_order_no` (`order_no`),
+    KEY `idx_buyer_id` (`buyer_id`),
+    KEY `idx_seller_id` (`seller_id`),
+    KEY `idx_goods_id` (`goods_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='订单表';
+
 INSERT INTO `category` (`name`, `parent_id`, `sort`) VALUES
 ('数码', 0, 1),
 ('图书', 0, 2),

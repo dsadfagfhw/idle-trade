@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getGoods } from '@/api/goods'
 import { addFavorite, checkFavorite, removeFavorite } from '@/api/favorite'
+import { createOrder } from '@/api/order'
 import { getUserProfile } from '@/api/user'
 import { useUserStore } from '@/stores/user'
 import type { Goods, UserProfile } from '@/types'
@@ -32,6 +33,16 @@ async function toggleFavorite() {
     favorited.value = true
     ElMessage.success('收藏成功')
   }
+}
+
+async function buy() {
+  if (!userStore.token) {
+    router.push({ path: '/login', query: { redirect: route.fullPath } })
+    return
+  }
+  await createOrder({ goodsId: goods.value!.id })
+  ElMessage.success('下单成功，去付款吧')
+  router.push('/orders')
 }
 
 onMounted(async () => {
@@ -68,7 +79,8 @@ onMounted(async () => {
             <span>›</span>
           </div>
           <div class="actions">
-            <el-button :type="favorited ? 'warning' : 'primary'" size="large" @click="toggleFavorite">
+            <el-button type="danger" size="large" @click="buy">立即购买</el-button>
+            <el-button :type="favorited ? 'warning' : 'default'" size="large" @click="toggleFavorite">
               {{ favorited ? '★ 已收藏' : '☆ 收藏' }}
             </el-button>
           </div>

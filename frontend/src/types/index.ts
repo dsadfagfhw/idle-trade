@@ -51,6 +51,20 @@ export interface Goods {
   updateTime?: string
 }
 
+export interface Order {
+  id: number
+  orderNo: string
+  goodsId: number
+  buyerId: number
+  sellerId: number
+  price: number
+  status: number
+  remark?: string
+  createTime?: string
+  goodsTitle: string
+  goodsImage?: string
+}
+
 export interface PageResult<T> {
   records: T[]
   total: number
