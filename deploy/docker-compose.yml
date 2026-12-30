@@ -88,6 +88,8 @@ services:
     restart: unless-stopped
     depends_on:
       - backend
+    volumes:
+      - uploads-data:/var/www/uploads:ro
     ports:
       - "${WEB_PORT:-8080}:80"
 
