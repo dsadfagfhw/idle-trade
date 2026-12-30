@@ -8,6 +8,7 @@ import com.zyk.idletrade.common.result.ResultCode;
 import com.zyk.idletrade.dto.GoodsCreateRequest;
 import com.zyk.idletrade.entity.Goods;
 import com.zyk.idletrade.mapper.GoodsMapper;
+import com.zyk.idletrade.security.SecurityUtil;
 import com.zyk.idletrade.service.GoodsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -72,10 +73,37 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
             }
             redisTemplate.opsForValue().set(key, goods, GOODS_CACHE_TTL);
         }
-        // 浏览数每次都实时累加（缓存里的 viewCount 是写入时的快照，最多滞后一个 TTL，可接受）
-        baseMapper.increaseViewCount(id);
-        goods.setViewCount(goods.getViewCount() == null ? 1 : goods.getViewCount() + 1);
+        // 浏览数统计：卖家看自己的不计；同一用户一个月内重复看只算一次
+        if (shouldCountView(goods)) {
+            baseMapper.increaseViewCount(id);
+            goods.setViewCount(goods.getViewCount() == null ? 1 : goods.getViewCount() + 1);
+        }
         return goods;
+    }
+
+    /** 是否计入浏览：排除卖家本人，同一登录用户一个月内重复看只算一次 */
+    private boolean shouldCountView(Goods goods) {
+        Long viewerId = currentUserIdOrNull();
+        // 卖家看自己的商品不算浏览
+        if (viewerId != null && viewerId.equals(goods.getUserId())) {
+            return false;
+        }
+        // 未登录无法去重，直接计一次
+        if (viewerId == null) {
+            return true;
+        }
+        // 登录用户：Redis SET NX + 30 天 TTL 去重（近一个月内每个用户只算一次）
+        String dedupeKey = "goods:view:" + goods.getId() + ":user:" + viewerId;
+        Boolean first = redisTemplate.opsForValue().setIfAbsent(dedupeKey, "1", Duration.ofDays(30));
+        return Boolean.TRUE.equals(first);
+    }
+
+    private Long currentUserIdOrNull() {
+        try {
+            return SecurityUtil.getCurrentUserId();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     @Override
