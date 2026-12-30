@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: idle-trade-backend
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
   datasource:
     url: "${DB_URL:jdbc:mysql://localhost:3306/idle_trade?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}"
     username: ${DB_USERNAME:root}
